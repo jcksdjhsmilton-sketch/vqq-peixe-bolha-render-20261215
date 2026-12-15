@@ -1,0 +1,41 @@
+name: Renderizar VQQ peixe-bolha
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'input/voz_bolha.mp3'
+      - 'render.py'
+      - 'cena.py'
+      - 'hud.py'
+      - 'sync.py'
+      - 'sfx.py'
+      - 'roteiro.py'
+      - '.github/workflows/render.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip blender libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+      - name: Instalar dependências Python
+        run: python3 -m pip install --upgrade pip && python3 -m pip install -r requirements.txt
+      - name: Renderizar vídeo completo
+        env:
+          BLENDER_CPU: '1'
+        run: python3 render.py
+      - name: Publicar artefatos do vídeo
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqq-peixe-bolha
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
