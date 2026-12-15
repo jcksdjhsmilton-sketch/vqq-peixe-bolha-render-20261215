@@ -1,18 +1,6 @@
 name: Renderizar VQQ peixe-bolha
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - 'input/voz_bolha.mp3'
-      - 'render.py'
-      - 'cena.py'
-      - 'hud.py'
-      - 'sync.py'
-      - 'sfx.py'
-      - 'roteiro.py'
-      - '.github/workflows/render.yml'
-
+on: [push, workflow_dispatch]
 jobs:
   render:
     runs-on: ubuntu-latest
