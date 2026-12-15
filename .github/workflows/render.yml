@@ -25,8 +25,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3-pip blender libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+      - name: Selecionar Python estável
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
       - name: Instalar dependências Python
-        run: python3 -m pip install --upgrade pip && python3 -m pip install -r requirements.txt
+        run: python -m pip install --upgrade pip && python -m pip install --only-binary=:all: -r requirements.txt
       - name: Renderizar vídeo completo
         env:
           BLENDER_CPU: '1'
