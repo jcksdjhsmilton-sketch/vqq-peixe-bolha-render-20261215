@@ -63,6 +63,9 @@ for n,c in enumerate(tl["cenas"]):
     im.alpha_composite(hud.overlay((c["f0"]+c["f1"])//2/FPS, tl))
     grade.paste(im.convert("RGB").resize((360,640)), ((n%4)*360, (n//4)*640))
 grade.save(OUT / "preview.jpg")
+if os.environ.get("PREVIEW_ONLY", "0") == "1":
+    print(OUT / "preview.jpg", flush=True)
+    raise SystemExit(0)
 blender(QUADROS, "final")
 import sfx; importlib.reload(sfx)
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(WAV), "-af", "loudnorm=I=-14:TP=-1.5", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(OUT / "voz_norm.wav")], check=True)

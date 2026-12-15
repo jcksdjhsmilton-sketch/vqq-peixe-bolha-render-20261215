@@ -381,9 +381,14 @@ def config():
         if not gpus: raise SystemExit("SEM GPU: troque o ambiente para T4 ou use BLENDER_CPU=1")
         c.device="GPU"
     c.samples=TL["samples"]; c.use_adaptive_sampling=True; c.adaptive_threshold=.05
-    c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"
-    try: c.denoising_use_gpu=True
-    except Exception: pass
+    if os.environ.get("BLENDER_CPU", "0") == "1":
+        c.use_denoising=False
+    else:
+        c.use_denoising=True
+        try: c.denoiser="OPENIMAGEDENOISE"
+        except Exception: pass
+        try: c.denoising_use_gpu=True
+        except Exception: pass
     c.max_bounces=4; c.transparent_max_bounces=24
     r=sc.render; r.resolution_x,r.resolution_y=720,1280; r.use_persistent_data=True
     r.image_settings.file_format="PNG"; sc.view_settings.view_transform="Standard"
