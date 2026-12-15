@@ -371,11 +371,16 @@ CENAS={k[2:]:v for k,v in list(globals().items()) if k.startswith("c_")}
 
 def config():
     sc.render.engine="CYCLES"
-    pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="CUDA"; pr.get_devices()
-    gpus=[d for d in pr.devices if d.type=="CUDA"]
-    for d in pr.devices: d.use=d.type=="CUDA"
-    if not gpus: raise SystemExit("SEM GPU: troque o ambiente para T4")
-    c=sc.cycles; c.device="GPU"; c.samples=TL["samples"]; c.use_adaptive_sampling=True; c.adaptive_threshold=.05
+    c=sc.cycles
+    if os.environ.get("BLENDER_CPU", "0") == "1":
+        c.device="CPU"
+    else:
+        pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="CUDA"; pr.get_devices()
+        gpus=[d for d in pr.devices if d.type=="CUDA"]
+        for d in pr.devices: d.use=d.type=="CUDA"
+        if not gpus: raise SystemExit("SEM GPU: troque o ambiente para T4 ou use BLENDER_CPU=1")
+        c.device="GPU"
+    c.samples=TL["samples"]; c.use_adaptive_sampling=True; c.adaptive_threshold=.05
     c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"
     try: c.denoising_use_gpu=True
     except Exception: pass
